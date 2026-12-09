@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "FinKey: Physically Gated, Information-Theoretic Transaction Authorization Against AI-Enabled Cryptanalysis"
+authors:
+  - family-names: Faruqui
+    given-names: Nuruzzaman
+    affiliation: "Faculty of Information Technology, Monash University, Australia, and Department of Software Engineering, Daffodil International University, Bangladesh"
+    email: zaman.faruqui@monash.edu
+    orcid: "https://orcid.org/0000-0001-9306-9637"
+  - family-names: Patel
+    given-names: Nikhil
+    affiliation: "Deloitte Consulting LLP"
+    email: nikhil.patel@ieee.org
+    orcid: "https://orcid.org/0000-0001-6221-3843"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "https://github.com/NuruzzamanFaruqui/FinKey"
+keywords:
+  - hardware security
+  - power gating
+  - power-good detection
+  - one-time message authentication
+  - AI-enabled attacks
+  - financial transactions

@@ -1,0 +1,190 @@
+\documentclass[journal]{IEEEtran}
+% FinKey -- IEEE Transactions on Circuits and Systems II: Express Briefs
+% Strict limit: 4.5 pages of content + 0.5 page of references (5 pages total).
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{FinKey: Physically Gated, Information-Theoretic\\Transaction Authorization Against\\AI-Enabled Cryptanalysis}
+
+\author{Nuruzzaman~Faruqui and
+Nikhil~Patel,~\IEEEmembership{Senior~Member,~IEEE}%
+\thanks{Manuscript received XX; revised XX. (Corresponding author: Nuruzzaman Faruqui.)}%
+\thanks{N. Faruqui is with the Faculty of Information Technology, Monash University, Clayton, VIC 3800, Australia, and also with the Department of Software Engineering, Daffodil International University, Dhaka 1216, Bangladesh (e-mail: zaman.faruqui@monash.edu).}%
+\thanks{N. Patel is with Deloitte Consulting LLP, USA (e-mail: nikhil.patel@ieee.org).}}
+
+\markboth{IEEE Transactions on Circuits and Systems---II: Express Briefs}%
+{Faruqui and Patel: FinKey: Physically Gated Transaction Authorization}
+
+\maketitle
+
+\begin{abstract}
+Frontier artificial intelligence (AI) models are now regarded by financial regulators as a credible threat to the encryption that protects digital banking. This brief proposes FinKey, a processor-level architecture in which no financial transaction can be authorized without real electrical power delivered by two physical keys, one held by the account user and one by a bank official. A dedicated set of Fin Pins powers an isolated, power-gated Fin Domain only when a key supplies sustained current that passes a voltage-and-current power-good check. Each transaction carries a one-time polynomial message authentication code drawn from a pre-shared, truly random code pool, so forgery succeeds with probability at most $L/p\approx3.5\times10^{-18}$ regardless of the attacker's computing power. A circuit-level and protocol-level simulation in MATLAB shows zero unauthorized commits in $4.1\times10^{7}$ attacks across six attacker levels, including an omniscient AI that holds every past secret, while static-key and rolling-code baselines are fully compromised. Copied logic signals never pass the power-good check, removing a key halts the Fin Domain within $80~\mu$s, deep networks that learn a rolling code perfectly stay at chance on FinKey codes, and exhaustive model checking proves five safety properties over every reachable state.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Hardware security, power gating, power-good detection, one-time message authentication, AI-enabled attacks, financial transactions.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{D}{igital} finance rests on the assumption that breaking its encryption takes more computation, expertise and time than any attacker can afford. That assumption is weakening. In 2026, a frontier AI model found thousands of high-severity vulnerabilities in widely used software~\cite{glasswing2026}, the European Systemic Risk Board issued a formal warning on frontier-AI risks to the financial system~\cite{esrb2026}, and the U.K. Prudential Regulation Authority urged banks to prepare contingency plans for AI-driven decryption~\cite{pra2026}. Post-quantum standards~\cite{fips203} answer the quantum threat~\cite{shor1997}, but they remain computational: their security is a conjecture about what an attacker cannot compute, which is exactly what a sufficiently capable AI may overturn.
+
+\textit{Previous work:} Hardware security keys~\cite{webauthn} and smart cards add a physical factor, but the factor is checked only by software and the authorization is a computational signature that a total cryptographic break would forge. Hardware security modules protect keys at the bank but not the user's intent. Circuit-level primitives such as true random number generators (TRNGs)~\cite{frustaci2024trng} and physical unclonable functions (PUFs)~\cite{suh2007puf,du2024mram} supply entropy and identity, yet deep learning can recover TRNG output from power traces when the attacker has physical access~\cite{yu2021dltrng}, and side channels leak secrets through timing and power~\cite{kocher1999dpa,kocher2019spectre}. None of these makes authorization depend on a quantity that no amount of intelligence can produce remotely.
+
+\textit{Our contribution:} The key observation of this brief is that intelligence cannot create physical presence. An AI can read, replay or forge any digital signal, but it cannot deliver sustained current into a pin inside a device or a bank. FinKey turns this into an architecture with three contributions. 1) A power-gated Fin Domain that is energized only through dedicated Fin Pins by a key that passes a voltage-and-current power-good check, at both the user's device and the bank. 2) A one-time polynomial message authentication code (MAC)~\cite{wegman1981} drawn from a pre-shared TRNG code pool, which gives an information-theoretic forgery bound that holds even after a total cryptographic break. 3) A circuit-level and protocol-level evaluation in MATLAB with six attacker levels, two baselines and exhaustive model checking.
+
+\section{FinKey Architecture}
+
+\subsection{Threat Model}
+The attacker has unlimited computation, full control of the network, knowledge of every algorithm and parameter, every past packet and every used code, and malware on the user's main processor. The attacker cannot insert a physical key, place sustained power on any Fin Pin, be present inside the bank, or read unused codes inside a key's secure element. Physical side-channel attacks on the key itself~\cite{yu2021dltrng} therefore fall outside this model, and FinKey's claim is limited to attackers without physical access.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig1_hardware}
+\caption{Conceptual illustration of FinKey. (a) The key carries its own battery, secure element, TRNG code pool, trusted display and four power buttons, and mates with an 8-pin Fin connector. (b) Processor floorplan: the Fin Domain is an isolated, power-gated island fed only by the Fin Pins, with no path from the main supply rail.}
+\label{fig:hw}
+\end{figure*}
+
+\subsection{Fin Pins and Power-Good Detection}
+Fig.~\ref{fig:hw} shows the key and the processor. Eight Fin Pins are held at 0~V by pull-down resistors $R_{pd}$ and connect only to the Fin Domain, whose decoupling capacitance is $C_{d}$. A source with open-circuit voltage $V_s$, output resistance $R_s$ and current limit $I_{\lim}$ charges the pin node according to
+\begin{equation}
+C_{d}\frac{dV}{dt}=\min\!\left(\frac{V_s-V}{R_s},\,I_{\lim}\right)-V\,G(t),
+\label{eq:node}
+\end{equation}
+where $G(t)=G_{pd}+s(t)G_{T}+P(t)G_{D}$, $G_{pd}=1/R_{pd}$, $G_T=1/R_T$ is a test load switched in by the pulse train $s(t)$, $G_D=1/R_D$ is the Fin Domain load and $P(t)$ is the power-good signal. A power-on-reset style comparator~\cite{you2022por} asserts $P(t)$ only when the pin voltage stays above $V_g$ for a hold time $T_h$ \emph{and} the most recent test pulse drew at least $I_g$ throughout. Under the test load, the steady pin voltage exceeds $V_g$ only if
+\begin{equation}
+I_{\lim}\;\geq\;V_g\,(G_{pd}+G_T),
+\label{eq:imin}
+\end{equation}
+which is 91~mA for $V_g=3.0$~V, $R_{pd}=10$~k$\Omega$ and $R_T=33~\Omega$. This exceeds what a logic driver, coupled crosstalk or a counterfeit signal source can supply, so passing the check requires real power. Charge stored on $C_d$ cannot mimic power for long: a pulse width $T_{on}>C_d(V_{\max}-V_g)/(V_gG_T-I_{\lim})$ guarantees the pin sags below $V_g$ before the pulse ends, which gives 0.39~ms for $C_d=10~\mu$F, $V_{\max}=5$~V and $I_{\lim}\le40$~mA. We use $T_{on}=0.5$~ms every 2~ms. A brown-out comparator drops $P(t)$ as soon as the voltage falls below $V_g$, and the Fin Domain state machine returns to OFF from any state.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig2_architecture}
+\caption{(a) Architecture: both ends of every transaction are physically gated, and the attacker controls only the network. (b) Protocol: 11 steps, of which 3 are physical power events (green).}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{One-Time Tag and Dual-Key Protocol}
+At issuance, the key and the bank receive identical pools of $N$ codes generated by a TRNG. Code $i$ holds MAC keys $a_i,b_i\in\mathrm{GF}(p)$ and a random press pattern. A transaction is encoded as $L$ blocks $m_1,\dots,m_L$ (account, payee, amount, code number, currency, time, tier, domain constant) and tagged as
+\begin{equation}
+t_i=\Big(\sum_{j=1}^{L}m_j\,a_i^{\,j}+b_i\Big)\bmod p,\qquad p=2^{61}-1.
+\label{eq:mac}
+\end{equation}
+Because $(a_i,b_i)$ are uniformly random and used once, any forgery, including an in-flight modification of an observed packet, succeeds with probability at most $L/p\approx3.5\times10^{-18}$ for $L=8$, independent of the attacker's computing power~\cite{wegman1981,shannon1949}. The same construction underlies Poly1305~\cite{bernstein2005poly1305}, so it is fast in hardware. The secure element releases $(a_i,b_i)$ only after the user presses the displayed pattern, and each press drives real current onto a button pin. The bank verifies $t_i$ only inside a Bank Gate that is itself powered through Fin Pins by an official's key, rejects any code that is used or outside a look-ahead window $W$, and requires an official confirmation above a value threshold (Fig.~\ref{fig:arch}).
+
+\section{Simulation Methodology}
+All models were implemented in MATLAB R2026b. The pin node \eqref{eq:node} is integrated with an exact exponential update at 5--10~$\mu$s steps, with 5~mV measurement noise, contact bounce and component tolerances ($V_s\in[3.2,3.4]$~V, $R_s\in[0.3,1]~\Omega$, $I_{\lim}\in[0.3,0.6]$~A for genuine keys). The MAC uses exact 61-bit modular arithmetic, verified against symbolic big-integer results, and code pools come from the operating system's cryptographic generator as a stand-in for the key's TRNG. The Fin Domain state machine and the bank's commit rule are single functions shared by the simulation and the model checker.
+
+Six attackers were evaluated. A1 replays captured packets. A2 forges packets and guesses tags. A3 predicts the next code from all past codes with the Berlekamp--Massey linear predictor~\cite{massey1969}, the best predictor of any linear generator. A4 is host malware that tampers with requests before tagging or modifies packets in flight and adjusts the tag with a guessed key. A5 injects logic-level signals ($V\in[2.5,5]$~V, $R\in[10,10^4]~\Omega$, $I_{\lim}\le40$~mA) into the Fin Pins. A6 is an omniscient attacker that combines A1--A5 with every past key. Two baselines share the same MAC and bank logic: B1 uses a static key, and B2 derives keys from a linear congruential rolling code. Zero-success results are reported with the 95\% Clopper--Pearson upper bound~\cite{clopper1934}. Long short-term memory (LSTM)~\cite{hochreiter1997lstm} and transformer~\cite{vaswani2017attention} networks were trained on 9{,}600 sequences of 16 past codes to predict the next code's low 4 bits.
+
+\section{Results}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig3_waveforms}
+\caption{Real power versus a copied logic signal on the Fin Pins. (a) A genuine key holds about 3.2~V under the test load, power-good asserts 5~ms after the contacts settle, and each button press registers. (b) A 3.3~V signal from a 25~mA driver looks valid between test pulses but sags below $V_g$ under every pulse, so power-good never asserts and no press registers.}
+\label{fig:wave}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig6_failsafe}
+\caption{Fail-safe behavior and cost. (a) Power-good falls when the key is pulled. (b) Time to halt over $10^{4}$ removals, bimodal with the test-load phase. (c) Mean bank-side latency: 2~ms for session powering and ordinary payments, seconds for officially confirmed high-value payments.}
+\label{fig:fail}
+\end{figure*}
+
+\subsection{Physical Layer}
+Fig.~\ref{fig:wave} contrasts a genuine key with a copied signal of the same voltage. Across $10^{5}$ genuine keys with tolerances, all passed, with power-good asserting between 5.05 and 5.11~ms after insertion. Across $10^{6}$ injected signals with random level, resistance and current limit, none passed. In a sample of $2\times10^{5}$ of these traces, the minimum pin voltage under load never exceeded 2.07~V, against at least 3.04~V for every genuine key. This margin is the physical content of \eqref{eq:imin}.
+
+\begin{table}[!t]
+\centering
+\caption{Unauthorized Commits per Attacker Level}
+\label{tab:sec}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{lrrrcc}
+\toprule
+ & \multicolumn{3}{c}{\textbf{FinKey}} & \textbf{B1} & \textbf{B2} \\
+\cmidrule(lr){2-4}
+\textbf{Attacker} & \textbf{Attempts} & \textbf{Succ.} & \textbf{95\% UB} & \textbf{rate} & \textbf{rate} \\
+\midrule
+A1 Replay           & $10^{7}$ & 0 & $3.0\times10^{-7}$ & 0     & 0 \\
+A2 Signal forger    & $10^{7}$ & 0 & $3.0\times10^{-7}$ & 0     & 0 \\
+A3 Predictor        & 4{,}992  & 0 & $6.0\times10^{-4}$ & n/a   & 100\% \\
+A4 Host malware     & $10^{7}$ & 0 & $3.0\times10^{-7}$ & 100\% & 100\% \\
+A5 Signal injector  & $10^{6}$ & 0 & $3.0\times10^{-6}$ & 100\%$^{*}$ & 100\%$^{*}$ \\
+A6 Omniscient AI    & $10^{7}$ & 0 & $3.0\times10^{-7}$ & 100\% & 100\% \\
+\bottomrule
+\multicolumn{6}{l}{$^{*}$No physical check exists, so any approval signal passes.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_attacks}
+\caption{Unauthorized commit rate by attacker level. Open markers show the 95\% upper bound where zero successes were observed.}
+\label{fig:attacks}
+\end{figure}
+
+\subsection{Attack Resistance}
+Table~\ref{tab:sec} and Fig.~\ref{fig:attacks} summarize $4.1\times10^{7}$ attacks. FinKey recorded zero unauthorized commits at every level. Replays failed on the used-code check, and forged or modified tags failed on the one-time MAC, as \eqref{eq:mac} predicts. The predictor reached a bit accuracy of 0.4996 on FinKey codes and never predicted a full key, whereas it recovered every B2 key exactly from a single past output. Malware that alters a request before tagging cannot hide the change, because the key's trusted display shows exactly what it tags. In B1 and B2 the same malware succeeded every time. The omniscient attacker, holding every past key, gained nothing, because past keys carry no information about unused ones.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_predictor}
+\caption{Next-code prediction accuracy during training. Both networks learn the rolling code within three epochs and stay at chance on FinKey codes.}
+\label{fig:pred}
+\end{figure}
+
+\subsection{Learned Predictors}
+Fig.~\ref{fig:pred} shows that an LSTM and a transformer both reached 100\% validation accuracy on the B2 rolling code within three epochs. On FinKey codes they ended at 6.3\% and 5.8\%, against a chance level of 6.25\%, after 30 epochs. A stronger model does not help, because there is no structure to learn.
+
+
+\subsection{Fail-Safe Behavior and Cost}
+Over $10^{4}$ removals at random instants, the Fin Domain halted after a median of 47.5~$\mu$s and at most 79.5~$\mu$s (Fig.~\ref{fig:fail}). Halting is faster while the test load is switched in. In $10^{4}$ protocol runs with the key pulled before a random step, no tag was ever produced after removal. With an 8-unit Bank Gate, both modes committed the full offered load, and session powering added a mean bank-side latency of 2.0~ms at every load up to $6\times10^{5}$ payments per hour. Tiered confirmation held ordinary payments at the same latency and added a mean of 4--37~s only for the 0.29\% of payments above \$10{,}000, up to $3.4\times10^{5}$ payments per hour. Beyond that, five officials became the bottleneck and the mean rose to 362~s, which sets the staffing rule for tiered mode. With $W=5$, no desynchronization occurred in $10^{6}$ transactions at 0.1\% packet loss.
+
+\begin{table}[!t]
+\centering
+\caption{Exhaustive Model Checking of Properties P1--P5}
+\label{tab:mc}
+\setlength{\tabcolsep}{2.6pt}
+\footnotesize
+\begin{tabular}{lrrccccc}
+\toprule
+\textbf{Design} & \textbf{States} & \textbf{Trans.} & \textbf{P1} & \textbf{P2} & \textbf{P3} & \textbf{P4} & \textbf{P5} \\
+\midrule
+\textbf{FinKey} & 930 & 7{,}193 & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+\midrule
+No counter check      & 930   & 7{,}529  & \checkmark & \checkmark & \checkmark & $\times$ & \checkmark \\
+Gate always powered   & 930   & 7{,}529  & \checkmark & $\times$ & \checkmark & \checkmark & \checkmark \\
+No official confirm   & 1{,}168 & 9{,}176 & \checkmark & \checkmark & $\times$ & \checkmark & \checkmark \\
+No tag check          & 1{,}536 & 13{,}060 & $\times$ & \checkmark & \checkmark & \checkmark & \checkmark \\
+No brown-out reset    & 1{,}432 & 10{,}565 & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ \\
+No brown-out, no guard & 4{,}568 & 33{,}728 & $\times$ & \checkmark & \checkmark & \checkmark & $\times$ \\
+\bottomrule
+\multicolumn{8}{l}{P1: user key powered at tagging. P2: gate powered at commit.}\\
+\multicolumn{8}{l}{P3: official confirm for high value. P4: no code committed}\\
+\multicolumn{8}{l}{twice. P5: key removal $\Rightarrow$ Fin Domain OFF.}
+\end{tabular}
+\end{table}
+
+\subsection{Formal Verification}
+An explicit-state model checker explored every interleaving of user, official, network and attacker events, including replays, forgeries and key removal at every state. To keep the state space finite, the model uses two one-time codes and two presses per transaction, which still covers every ordering of events within and across codes. Table~\ref{tab:mc} shows that all five properties hold for the FinKey design. Each of six deliberately broken designs violated exactly the property its fault targets, which confirms that the checker detects real faults.
+
+\section{Conclusion}
+FinKey makes transaction authorization depend on physical power at both ends of every transaction and on one-time tags whose security does not rest on any computational assumption. Under a threat model in which the attacker controls the network, holds every past secret and has unlimited computation but no physical access, the simulation recorded zero unauthorized commits in $4.1\times10^{7}$ attacks, and model checking proved the core safety properties. The evaluation is behavioral rather than transistor-level, and it does not address physical attacks on the key, pool distribution logistics or user-side issues. A field-programmable gate array prototype of the Fin Domain and a silicon power-good front end are the natural next steps.
+
+\section*{Acknowledgment}
+The authors used an AI assistant (Claude, Anthropic) to help write simulation code and draft text. The authors reviewed all content and take full responsibility for it. The simulation code is available at \url{https://github.com/NuruzzamanFaruqui/FinKey}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
