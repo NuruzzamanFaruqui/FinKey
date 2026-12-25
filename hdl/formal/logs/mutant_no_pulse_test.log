@@ -1,0 +1,12 @@
+##   0:00:00  Solver: z3
+##   0:00:00  Checking assertions in step 0..
+ (2 seconds) /-\|/               (3 seconds) -\|/-\|/-\               (4 seconds) |/-\|/-\|/               (5 seconds) -\|/-\|/-\               (6 seconds) |/-\|/-\|/               (7 seconds) -\              ##   0:00:07  Checking assertions in step 1..
+##   0:00:07  Checking assertions in step 2..
+##   0:00:07  Checking assertions in step 3..
+##   0:00:07  Checking assertions in step 4..
+##   0:00:07  Checking assertions in step 5..
+##   0:00:07  Checking assertions in step 6..
+##   0:00:07  Checking assertions in step 7..
+##   0:00:07  BMC failed!
+##   0:00:07  Assert failed in fk_domain: work/no_pulse_test/fk_domain.v:56.40-58.37 ($assert$work/no_pulse_test/fk_domain.v:56$324)
+##   0:00:07  Status: FAILED

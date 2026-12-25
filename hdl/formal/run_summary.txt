@@ -1,0 +1,12 @@
+== proof (k-induction, depth 40)
+##   0:04:50  Status: PASSED
+== base case (bounded check, depth 40)
+##   0:06:36  Status: PASSED
+== cover (non-vacuity)
+##   0:05:04  Status: PASSED
+== fault injection
+mutant no_brownout: CAUGHT (Assert failed in fk_domain: work/no_brownout/fk_domain.v:52.43-54.27)
+mutant no_hold: CAUGHT (Assert failed in fk_domain: work/no_hold/fk_domain.v:54.28-56.39)
+mutant no_pulse_test: CAUGHT (Assert failed in fk_domain: work/no_pulse_test/fk_domain.v:56.40-58.37)
+mutant no_rel_power: CAUGHT (Assert failed in fk_domain: work/no_rel_power/fk_domain.v:64.72-66.55)
+mutant no_fsm_off: CAUGHT (Assert failed in fk_domain: work/no_fsm_off/fk_domain.v:64.32-64.71)

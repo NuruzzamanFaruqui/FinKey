@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "FinKey: Physically Gated, Information-Theoretic Transaction Authorization Against AI-Enabled Cryptanalysis"
+authors:
+  - family-names: Faruqui
+    given-names: Nuruzzaman
+    affiliation: "Department of Data Science and Artificial Intelligence, Faculty of Information Technology, Monash University, Australia"
+    email: zaman.faruqui@monash.edu
+    orcid: "https://orcid.org/0000-0001-9306-9637"
+  - family-names: Patel
+    given-names: Nikhil
+    affiliation: "School of Business, University of Dubuque, 2000 University Avenue, Dubuque, IA 52001, USA"
+    orcid: "https://orcid.org/0000-0001-6221-3843"
+  - family-names: Zhao
+    given-names: Yun
+    affiliation: "The University of Sydney, Australia"
+  - family-names: Salehi
+    given-names: Mahsa
+    affiliation: "Faculty of Information Technology, Monash University, Australia"
+  - family-names: Whaiduzzaman
+    given-names: Md
+    affiliation: "School of Technology, Torrens University Australia"
+    orcid: "https://orcid.org/0000-0003-2822-0657"
+    website: "https://research.torrens.edu.au/en/persons/wahid-whaiduzzaman/"
+  - family-names: Kuhlmann
+    given-names: Levin
+    affiliation: "Department of Data Science and Artificial Intelligence, Faculty of Information Technology, Monash University, Australia"
+version: 2.0.0
+date-released: 2026-12-25
+license: MIT
+repository-code: "https://github.com/NuruzzamanFaruqui/FinKey"
+keywords:
+  - hardware security
+  - power-good detection
+  - one-time message authentication
+  - AI-enabled attacks
+  - financial transactions
+  - information-theoretic security
+preferred-citation:
+  type: article
+  title: "FinKey: Physically Gated, Information-Theoretic Transaction Authorization Against AI-Enabled Cryptanalysis"
+  journal: "Computers and Electrical Engineering"
+  status: submitted
+  year: 2026
+  authors:
+    - family-names: Faruqui
+      given-names: Nuruzzaman
+    - family-names: Patel
+      given-names: Nikhil
+    - family-names: Zhao
+      given-names: Yun
+    - family-names: Salehi
+      given-names: Mahsa
+    - family-names: Whaiduzzaman
+      given-names: Md
+    - family-names: Kuhlmann
+      given-names: Levin

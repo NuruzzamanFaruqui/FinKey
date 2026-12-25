@@ -1,0 +1,26 @@
+{
+ "-40": {
+  "gen_pass": 1000,
+  "gen_n": 1000,
+  "inj_pass": 0,
+  "inj_n": 10000,
+  "gen_vmin": 3.006187,
+  "inj_vmax": 2.198931
+ },
+ "25": {
+  "gen_pass": 1000,
+  "gen_n": 1000,
+  "inj_pass": 0,
+  "inj_n": 10000,
+  "gen_vmin": 3.009709,
+  "inj_vmax": 2.178937
+ },
+ "85": {
+  "gen_pass": 1000,
+  "gen_n": 1000,
+  "inj_pass": 0,
+  "inj_n": 10000,
+  "gen_vmin": 3.006059,
+  "inj_vmax": 2.266866
+ }
+}

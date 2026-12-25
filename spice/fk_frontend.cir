@@ -1,0 +1,21 @@
+* FinKey Fin Pin power-good front end (one pin), transistor-level
+* Source: Thevenin V_s, R_s with current limit I_lim (behavioral), contact R_c
+.param vs=3.3 rs=0.5 ilim=0.5 rc=0.1 cd=10u rtest=33 rpd=10k vos=0 rdom=66
+.param ton=0.5m tper=2m
+Bsrc nsrc 0 I = -min(max((vs - v(nsrc))/rs, 0), ilim)
+Rc nsrc pin {rc}
+Cd pin 0 {cd}
+Rpd pin 0 {rpd} tc1=100e-6
+* Fin Domain load once powered (genuine runs); open for injected runs
+Rdom pin 0 {rdom}
+* switched test load: 33 ohm resistor + NMOS low-side switch
+Rt pin nd {rtest} tc1=100e-6
+M1 nd ng 0 0 NSW W=20m L=1u
+Vg ng 0 PULSE(0 5 0 1u 1u {ton} {tper})
+.model NSW NMOS LEVEL=1 VTO=1.2 KP=110u LAMBDA=0.01 TNOM=27
+* power-good comparator: threshold Vg = 3.0 V plus random offset vos
+Bcmp ncmp 0 V = v(pin) > 3.0 + vos ? 1 : 0
+Rcf ncmp vok 1k
+Ccf vok 0 1n
+.tran 5u 7m
+.end

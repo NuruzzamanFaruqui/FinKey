@@ -1,0 +1,29 @@
+
+6. Printing statistics.
+
+=== fk_domain ===
+
+   Number of wires:               1048
+   Number of wire bits:          11226
+   Number of public wires:          55
+   Number of public wire bits:    1900
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               4093
+     BUFG                            1
+     CARRY4                        192
+     DSP48E1                        17
+     FDRE                          702
+     FDSE                            1
+     IBUF                          620
+     INV                            12
+     LUT2                          501
+     LUT3                          136
+     LUT4                           60
+     LUT5                           65
+     LUT6                         1673
+     MUXF7                          44
+     MUXF8                           2
+     OBUF                           67
+
